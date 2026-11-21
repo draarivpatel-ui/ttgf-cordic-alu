@@ -118,6 +118,10 @@ test("no em dash or en dash in any source, doc or test file", () => {
   for (const f of textFiles) assert.ok(!dashes.test(read(f)), f);
 });
 
+test("no scroll-behavior smooth in the stylesheet", () => {
+  assert.ok(!/scroll-behavior:\s*smooth/.test(css));
+});
+
 test("no emoji in any source, doc or test file", () => {
   const emoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/u;
   for (const f of textFiles) assert.ok(!emoji.test(read(f)), f);

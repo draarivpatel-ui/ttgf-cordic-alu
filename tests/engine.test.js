@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const E = require("../engine.js");
+const { buildStimulus } = require("./helpers.js");
 
 const root = path.resolve(__dirname, "..");
 const ROT = E.OP.ROTATE << 6;
@@ -523,6 +524,16 @@ test("pipeline traces keep the pins of their own operation on ui_in for every cy
   const r = E.runCordicPipeline({ kind: "rotate", angle: -9 });
   assert.ok(r.trace.every((t) => t.uiIn >> 6 === E.OP.ROTATE));
   assert.equal(r.trace[r.trace.length - 1].uiIn & 0x3f, -9 & 0x3f);
+});
+
+test("directed stimulus lands every cycle on the opcode it was written for", () => {
+  // The 20-cycle MAC ramp once ORed the operand into bit 7, turning nine
+  // accumulations into PRNG seeds. Opcode counts make that whole class of
+  // stimulus-intent bug visible: 963 = 960 rotation + 3 reset, 8228 = 484
+  // vector pairs x 17 cycles, 90 = 2 + 24 + 24 + 40 MAC, 733 = LFSR + CRC.
+  const counts = [0, 0, 0, 0];
+  for (const [, , ui] of buildStimulus(0, 1)) counts[ui >> 6]++;
+  assert.deepEqual(counts, [963, 8228, 90, 733]);
 });
 
 test("pin value 32 is the signed angle -32 (minus 90 degrees), and the docs say so", () => {

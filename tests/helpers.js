@@ -37,7 +37,7 @@ function buildStimulus(randomCycles, seed) {
   add(1, 3, 0x80); add(1, 2, 0x80);
   for (let i = 0; i < 12; i++) { add(1, 8 | 1, 0x80 | 31); add(1, 8, 0x80 | 31); }
   for (let i = 0; i < 12; i++) { add(1, 8 | 1, 0x80 | 32); add(1, 8, 0x80 | 32); }
-  for (let i = 0; i < 20; i++) { add(1, 1, 0x80 | (i * 7)); add(1, 0, 0x80 | (i * 7)); }
+  for (let i = 0; i < 20; i++) { add(1, 1, 0x80 | ((i * 7) & 0x3f)); add(1, 0, 0x80 | ((i * 7) & 0x3f)); }
   // Directed: LFSR seed and free-run for more than one full period, then CRC.
   add(1, 1, 0xc0 | 5); add(1, 0, 0xc0 | 5); hold(600, 0, 0xc0 | 5);
   add(1, 6, 0xc0); add(1, 7, 0xc0); add(1, 6, 0xc0);

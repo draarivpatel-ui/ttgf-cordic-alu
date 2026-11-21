@@ -25,7 +25,7 @@ Open `index.html` (or the project page) for an interactive workbench with the in
 | Vectoring error, all 4095 nonzero inputs | length within 1.07 counts, angle within 1.15 counts at length 8 or more, up to 6 below length 4 |
 | CRC-8 check string `123456789` | 0xF4, the standard value for polynomial 0x07 |
 | CRC-8 of the bytes 0 to 63, used as a built in self test signature | 0x8E |
-| Yosys 0.70 generic gate count (`tools/synth_stats.py`) | 835 cells, 75 of them flip-flops |
+| Yosys 0.71 generic gate count (`tools/synth_stats.py`) | 838 cells, 75 of them flip-flops |
 | Tiny Tapeout `gds` workflow on GitHub (LibreLane, GF180MCU 7 track library, run 40216982627) | built. Mapped to 894 standard cells (75 `dffq_1`) with a synthesized area of 19,575 um^2, 24 percent of it flip-flops, inside a core of 51,967 um^2. Magic and routing DRC reported clear |
 | `precheck` and `gl_test` jobs in the same run | both succeeded, precheck DRC reported 0 violations, the gate-level test passed |
 | `test` workflow on GitHub (cocotb under Icarus Verilog) | succeeded |

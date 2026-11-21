@@ -35,7 +35,6 @@ module replay;
       $display("%h %h %h %h %h %h %h %h %h %h %h %h", uo_out, uio_out, dut.cx, dut.cy,
                dut.cz, dut.citer, dut.cbusy, dut.view, dut.acc, dut.lfsr, dut.crc, dut.u_cordic.vec_mode);
       #4 clk = 0;
-      #5;
     end
     $finish;
   end

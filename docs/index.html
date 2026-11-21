@@ -65,14 +65,14 @@
     </figure>
     <div class="table-wrap">
       <table class="spec">
-        <caption>Module breakdown from Yosys 0.70 (generic cells) and LibreLane GF180MCU synthesis (run 40216982627)</caption>
+        <caption>Module breakdown from Yosys 0.71 (generic cells) and LibreLane GF180MCU synthesis (run 40216982627)</caption>
         <thead><tr><th scope="col">Module</th><th scope="col">Generic Cells</th><th scope="col">Flip-Flops</th><th scope="col">Combinational Logic</th><th scope="col">Role in Datapath</th></tr></thead>
         <tbody>
-          <tr><th scope="row"><code>aariv_cordic_core</code></th><td class="num">454</td><td class="num">39</td><td class="num">415</td><td>11-bit signed <code>x, y</code> (Q2.9), 12-bit signed <code>z</code> (pi/1024), 3-bit <code>iter</code>, barrel shifters <code>x &gt;&gt;&gt; iter</code> and <code>y &gt;&gt;&gt; iter</code>, 8-entry <code>atan_q</code> LUT</td></tr>
-          <tr><th scope="row"><code>tt_um_aariv_cordic_alu</code> (top)</th><td class="num">240</td><td class="num">11</td><td class="num">229</td><td><code>START</code> edge detector, 6-bit <code>xin</code> latch, <code>v_fold</code> +-90 deg pre-rotation, Q2.9 to Q1.7 output saturation, <code>view[2:0]</code> mux</td></tr>
+          <tr><th scope="row"><code>aariv_cordic_core</code></th><td class="num">459</td><td class="num">39</td><td class="num">420</td><td>11-bit signed <code>x, y</code> (Q2.9), 12-bit signed <code>z</code> (pi/1024), 3-bit <code>iter</code>, barrel shifters <code>x &gt;&gt;&gt; iter</code> and <code>y &gt;&gt;&gt; iter</code>, 8-entry <code>atan_q</code> LUT</td></tr>
+          <tr><th scope="row"><code>tt_um_aariv_cordic_alu</code> (top)</th><td class="num">238</td><td class="num">11</td><td class="num">227</td><td><code>START</code> edge detector, 6-bit <code>xin</code> latch, <code>v_fold</code> +-90 deg pre-rotation, Q2.9 to Q1.7 output saturation, <code>view[2:0]</code> mux</td></tr>
           <tr><th scope="row"><code>aariv_mac8</code></th><td class="num">92</td><td class="num">9</td><td class="num">83</td><td>8-bit signed saturating accumulator with 1x (<code>a</code>) or 3x (<code>a + (a &lt;&lt;&lt; 1)</code>) multiplier-free gain</td></tr>
           <tr><th scope="row"><code>aariv_prng_crc</code></th><td class="num">49</td><td class="num">16</td><td class="num">33</td><td>Maximal-length Galois LFSR (<code>x^8 + x^6 + x^5 + x^4 + 1</code>, period 255) and CRC-8 (poly <code>0x07</code>)</td></tr>
-          <tr><th scope="row"><strong>Total (Generic / GF180MCU)</strong></th><td class="num"><strong>835 / 894</strong></td><td class="num"><strong>75</strong></td><td class="num"><strong>760 / 819</strong></td><td><strong>19,575 um^2 cell area inside 51,967 um^2 core (0 Magic DRC violations)</strong></td></tr>
+          <tr><th scope="row"><strong>Total (Generic / GF180MCU)</strong></th><td class="num"><strong>838 / 894</strong></td><td class="num"><strong>75</strong></td><td class="num"><strong>763 / 819</strong></td><td><strong>19,575 um^2 cell area inside 51,967 um^2 core (0 Magic DRC violations)</strong></td></tr>
         </tbody>
       </table>
     </div>
@@ -106,7 +106,7 @@
   <section class="band" id="wave-rot" aria-labelledby="wrot-title">
     <div class="band-head">
       <h2 id="wrot-title">3. Rotation mode waveform walkthrough (<code>A = 10</code>, +28.125 degrees)</h2>
-      <p>Captured directly from Icarus Verilog (<code>iverilog -g2012 src/project.v test/replay.v</code>). Each clock cycle is 10 ns with rising edges at 5 ns, 15 ns, ..., 135 ns.</p>
+      <p>The register tables are captured from Icarus Verilog (<code>iverilog -g2012 src/project.v test/replay.v</code>); the waveform figures are drawn from that per-edge dump. Each replay clock cycle is 10 ns with rising edges at 5 ns, 15 ns, ..., 135 ns.</p>
     </div>
     <figure class="diagram">
       <img src="waveform_sin_cos.svg" alt="Icarus Verilog waveform for CORDIC rotation mode with A = 10" style="width:100%;height:auto;display:block;">

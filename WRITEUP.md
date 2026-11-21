@@ -2,7 +2,7 @@
 
 > **Important Disclosure:** Hack Club's "The Basics of ASICs" program (`https://asic.hackclub.com/write-up` and `https://asic.hackclub.com/submission`) strictly forbids using AI to generate chip HDL, tests, or project write-ups. Because this repository and document were generated with AI assistance as a reference design, **this file is not an eligible Hack Club ASIC submission write-up** and must not be submitted to Hack Club's FPGA or chip forms as human-authored work. Instead, this document provides the complete, cycle-accurate technical reference, real Icarus Verilog (`iverilog`) simulation traces, and SVG waveform walkthroughs of `tt_um_aariv_cordic_alu` (`src/project.v`) to support study and verification.
 
-Everything below was measured directly from `src/project.v`, `test/replay.v`, `test/test.py`, Yosys 0.70, and the Tiny Tapeout GF180MCU LibreLane synthesis and layout logs.
+Everything below was measured directly from `src/project.v`, `test/replay.v`, `test/test.py`, Yosys 0.71, and the Tiny Tapeout GF180MCU LibreLane synthesis and layout logs.
 
 ---
 
@@ -59,7 +59,7 @@ wire ld_vec_x = start & ~cbusy & op_vec & ~mode;
 
 ## 3. Cycle-by-Cycle Waveform Walkthrough (Simulated in Icarus Verilog)
 
-Both waveform diagrams below were generated directly by compiling `src/project.v` and `test/replay.v` with `iverilog -g2012` and capturing every register and pin state across 14 clock cycles (`10 ns` clock period, rising clock edges at `t = 5 ns, 15 ns, ..., 135 ns`).
+Both waveform diagrams below and their cycle tables are drawn from the register and pin dump produced by `iverilog -g2012` running `src/project.v` under `test/replay.v`, which applies one stimulus word per `10 ns` clock cycle with rising clock edges at `t = 5 ns, 15 ns, ..., 135 ns`.
 
 ### 3.1 Rotation Mode Walkthrough: `opcode = 00`, `A = 10` (`+28.125 degrees`)
 
@@ -208,9 +208,9 @@ When mapped to the **GF180MCU 7-track standard-cell library** via LibreLane in t
 | Worst length error | `1.07 counts` | All 4,095 nonzero `(x, y)` pairs |
 | Worst angle error (length $\ge 8$) | `1.15 counts` (`1 count = 1.40625 degrees`) | All nonzero `(x, y)` pairs with $\sqrt{x^2+y^2} \ge 8$ |
 | Angle error for short vectors ($< 4$) | Up to `6 counts` (only 3 fractional bits in `xa, ya`) | `tests/engine.test.js` |
-| Generic gate count (Yosys 0.70) | `835 cells` (`75` flip-flops, `760` logic gates) | `docs/synth-stats.json`, `tools/synth_stats.py` |
+| Generic gate count (Yosys 0.71) | `838 cells` (`75` flip-flops, `763` logic gates) | `docs/synth-stats.json`, `tools/synth_stats.py` |
 | GF180MCU mapped cells | `894 cells` (`75` `dffq_1`), `19,575 um^2` in `51,967 um^2` core | Tiny Tapeout `gds` run `40216982627` |
-| Cells per module (Yosys generic) | Core `454`, top-level `240`, MAC `92`, PRNG+CRC `49` | `docs/synth-stats.json` |
+| Cells per module (Yosys generic) | Core `459`, top-level `238`, MAC `92`, PRNG+CRC `49` | `docs/synth-stats.json` |
 | LFSR period | `255` states (`x^8 + x^6 + x^5 + x^4 + 1`) | `tests/engine.test.js`, `test/test.py` |
 | CRC-8 check value for `"123456789"` | `0xF4` (polynomial `0x07`) | `tests/engine.test.js` |
 | BIST signature (CRC-8 of `0..63`) | `0x8E` | `tests/engine.test.js`, `test/test.py` |

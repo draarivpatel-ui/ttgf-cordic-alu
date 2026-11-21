@@ -1,15 +1,15 @@
 {
-  "tool": "yosys 0.70+post",
+  "tool": "yosys 0.71+post",
   "mapping": "generic gates (AND NAND OR NOR XOR XNOR MUX NOT) + flip-flops, not GF180MCU",
   "top": "tt_um_aariv_cordic_alu",
-  "total_cells": 835,
+  "total_cells": 838,
   "total_flipflops": 75,
-  "total_logic": 760,
+  "total_logic": 763,
   "modules": {
     "tt_um_aariv_cordic_alu": {
-      "cells": 240,
+      "cells": 238,
       "flipflops": 11,
-      "logic": 229
+      "logic": 227
     },
     "aariv_prng_crc": {
       "cells": 49,
@@ -22,9 +22,9 @@
       "logic": 83
     },
     "aariv_cordic_core": {
-      "cells": 454,
+      "cells": 459,
       "flipflops": 39,
-      "logic": 415
+      "logic": 420
     }
   }
 }

@@ -51,7 +51,7 @@
         <a class="btn" href="#datapath">See how the datapath works</a>
       </div>
       <dl class="stats">
-        <div><dt>Generic gates after Yosys</dt><dd><span data-fill="cells">835</span></dd></div>
+        <div><dt>Generic gates after Yosys</dt><dd><span data-fill="cells">838</span></dd></div>
         <div><dt>Clocks per CORDIC result</dt><dd>8</dd></div>
         <div><dt>Hardware multipliers</dt><dd>0</dd></div>
         <div><dt>Clock cycles checked against Verilog</dt><dd><span data-fill="cosim">320,028</span></dd></div>
@@ -285,7 +285,7 @@
       </figure>
       <div class="table-wrap">
         <table class="spec" id="floor-table">
-          <caption>Yosys 0.70, generic gates and flip-flops</caption>
+          <caption>Yosys 0.71, generic gates and flip-flops</caption>
           <thead><tr><th scope="col">Module</th><th scope="col">Cells</th><th scope="col">Flip-flops</th><th scope="col">Logic</th></tr></thead>
           <tbody id="floor-rows"></tbody>
         </table>
@@ -326,7 +326,7 @@
       <article class="panel">
         <h3>Done</h3>
         <ul class="plain">
-          <li>The Verilog compiles clean under Icarus Verilog 13 with warnings on, and synthesizes in Yosys 0.70.</li>
+          <li>The Verilog compiles clean under Icarus Verilog 13 with warnings on, and synthesizes in Yosys 0.71.</li>
           <li>A replay bench runs the Verilog and this page's JavaScript twin through the same stimulus. Every output and every internal register matched after every clock edge for <span data-fill="cosim">320,028</span> cycles, over two random seeds plus directed sweeps of every operation.</li>
           <li>The comparison was shown to fail when either side is changed by one constant, so a pass means something.</li>
           <li>Accuracy limits above are asserted by the test suite, not only displayed.</li>

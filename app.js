@@ -633,7 +633,9 @@
       const a = $("btn-vcd");
       if (!a || !win.Blob || !win.URL || !win.URL.createObjectURL) return;
       const vcd = E.generateVcdWaveform(S.history);
-      a.setAttribute("href", win.URL.createObjectURL(new win.Blob([vcd], { type: "text/plain" })));
+      const url = win.URL.createObjectURL(new win.Blob([vcd], { type: "text/plain" }));
+      a.setAttribute("href", url);
+      if (win.URL.revokeObjectURL) win.setTimeout(() => win.URL.revokeObjectURL(url), 1000);
     });
 
     if (win.addEventListener) win.addEventListener("resize", () => drawWave());

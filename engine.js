@@ -27,16 +27,16 @@
 
   // Copied from docs/synth-stats.json. tests/engine.test.js checks they match.
   const GATE_STATS = Object.freeze({
-    tool: "yosys 0.70",
+    tool: "yosys 0.71",
     mapping: "generic gates + flip-flops, not GF180MCU",
-    total_cells: 835,
+    total_cells: 838,
     total_flipflops: 75,
-    total_logic: 760,
+    total_logic: 763,
     modules: Object.freeze({
-      aariv_cordic_core: Object.freeze({ cells: 454, flipflops: 39, logic: 415 }),
+      aariv_cordic_core: Object.freeze({ cells: 459, flipflops: 39, logic: 420 }),
       aariv_mac8: Object.freeze({ cells: 92, flipflops: 9, logic: 83 }),
       aariv_prng_crc: Object.freeze({ cells: 49, flipflops: 16, logic: 33 }),
-      tt_um_aariv_cordic_alu: Object.freeze({ cells: 240, flipflops: 11, logic: 229 }),
+      tt_um_aariv_cordic_alu: Object.freeze({ cells: 238, flipflops: 11, logic: 227 }),
     }),
   });
 

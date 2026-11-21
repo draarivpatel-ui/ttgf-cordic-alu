@@ -26,11 +26,14 @@ with tempfile.TemporaryDirectory() as tmp:
     data = json.loads(out.read_text())
 
 modules = {}
+design_modules = {name.lstrip("\\") for name in data["modules"]}
 for name, m in data["modules"].items():
     name = name.lstrip("\\")
     cells = m.get("num_cells_by_type", {})
     ffs = sum(v for k, v in cells.items() if "DFF" in k)
-    total = m["num_cells"]
+    # stat counts each submodule instance as one cell in the parent; keep leaf gates only
+    inst = sum(v for k, v in cells.items() if k.lstrip("\\") in design_modules)
+    total = m["num_cells"] - inst
     modules[name] = {"cells": total, "flipflops": ffs, "logic": total - ffs}
 
 total_cells = sum(v["cells"] for v in modules.values())
