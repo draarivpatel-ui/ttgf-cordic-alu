@@ -252,6 +252,47 @@ table.spec { border-collapse: collapse; width: 100%; font-size: var(--text-sm); 
 .chip-label { font-family: var(--font-mono); font-size: 13px; fill: var(--ink); }
 .chip-label.dim { fill: var(--ink-soft); font-size: 11px; }
 
+/* verification lab */
+.lab-charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); margin-top: var(--space-lg); }
+.lab-charts .panel { display: flex; flex-direction: column; }
+.lab-charts svg { display: block; width: 100%; height: auto; background: var(--surface); border: var(--rule) solid var(--line-strong); margin-top: var(--space-sm); }
+.lc-grid { stroke: var(--line); stroke-width: 1; }
+.lc-zero { stroke: var(--line-strong); stroke-width: 1.2; }
+.lc-txt { font-family: var(--font-mono); font-size: 10px; fill: var(--ink-soft); }
+.lc-cos { fill: none; stroke: var(--cyan-ink); stroke-width: 1.6; }
+.lc-sin { fill: none; stroke: var(--copper-ink); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.lc-bar { fill: var(--cyan-wash); stroke: var(--cyan-ink); stroke-width: 1; }
+.lc-sel { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+.lc-label { font-family: var(--font-mono); font-size: 10px; fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+.lab-mk { cursor: pointer; }
+.lab-mk .lab-hit { fill: transparent; stroke: none; }
+.lab-mk .lab-dot { fill: var(--cyan); stroke: var(--ink); stroke-width: 0.8; pointer-events: none; }
+.lab-mk .dot-sin, .lab-mk .dot-ang { fill: var(--copper); }
+.lab-mk .lab-dot.worst { stroke: var(--copper-ink); stroke-width: 2; }
+.lab-mk.sel .lab-dot { stroke: var(--ink); stroke-width: 2.4; }
+.lab-mk:focus { outline: none; }
+.lab-mk:focus-visible .lab-hit { stroke: var(--focus); stroke-width: 2; fill: none; }
+.lab-op { cursor: pointer; }
+.lab-op:hover th, .lab-op:hover td { background: var(--surface); }
+.lab-op:focus { outline: none; }
+.lab-op:focus-visible th, .lab-op:focus-visible td { outline: 2px solid var(--focus); outline-offset: -2px; }
+.lab-verdict { font-family: var(--font-mono); font-weight: 600; }
+.lab-pass { color: var(--green-ink); }
+.lab-fail { color: var(--copper-ink); }
+.lab-audit-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); margin: var(--space-md) 0; }
+.lab-digest { font-family: var(--font-mono); font-size: var(--text-sm); overflow-wrap: anywhere; background: var(--surface); border: var(--rule) solid var(--line-strong); padding: var(--space-sm) var(--space-md); }
+.lab-preview { max-height: 320px; overflow: auto; background: var(--surface); border: var(--rule) solid var(--line-strong); padding: var(--space-md); font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lab-preview:empty { display: none; }
+.lab-st-bar { align-items: center; }
+.lab-st-summary { font-family: var(--font-mono); font-size: var(--text-sm); }
+.lab-st-summary.pass { color: var(--green-ink); }
+.lab-st-summary.fail { color: var(--copper-ink); }
+.lab-st-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-xs); }
+.lab-st-list li { padding: var(--space-xs) var(--space-sm); background: var(--surface); border-left: 3px solid var(--green); font-size: var(--text-sm); }
+.lab-st-list li.fail { border-left-color: var(--copper); }
+.lab-st-id { font-family: var(--font-mono); color: var(--cyan-ink); }
+.lab-st-detail { display: block; color: var(--ink-soft); font-size: 0.75rem; }
+
 /* verification, footer */
 .ver-grid .panel h3 { margin-bottom: var(--space-md); }
 .plain { margin: 0; padding-left: 1.1em; }
@@ -261,7 +302,7 @@ table.spec { border-collapse: collapse; width: 100%; font-size: var(--text-sm); 
 /* responsive */
 @media (max-width: 1000px) {
   .hero, .dp-grid, .fp-grid, .po-grid, .ver-grid { grid-template-columns: minmax(0, 1fr); }
-  .wb-grid, .wb-grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .wb-grid, .wb-grid-2, .lab-charts { grid-template-columns: minmax(0, 1fr); }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stats > div:nth-child(2) { border-right: 0; }
   .stats > div:nth-child(3) { padding-left: 0; }

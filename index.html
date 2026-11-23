@@ -6,6 +6,7 @@
   <title>tt_um_aariv_cordic_alu | CORDIC and fixed-point tile, simulated in your browser</title>
   <meta name="description" content="A multiplier-free CORDIC and fixed-point ALU tile for Tiny Tapeout GF180MCU, with a bit-exact cycle simulator, logic analyzer waveforms and a unit circle view.">
   <meta name="theme-color" content="#F6F4EE">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="styles.css">
   <meta property="og:title" content="tt_um_aariv_cordic_alu | CORDIC and fixed-point tile, simulated in your browser">
@@ -27,6 +28,7 @@
   </a>
   <nav aria-label="Sections">
     <a href="#workbench">Workbench</a>
+    <a href="#lab">Lab</a>
     <a href="#datapath">Datapath</a>
     <a href="#floorplan">Floorplan</a>
     <a href="#pinout">Pinout</a>
@@ -193,6 +195,82 @@
     </div>
   </section>
 
+  <section class="band" id="lab" aria-labelledby="lab-title">
+    <div class="band-head">
+      <h2 id="lab-title">Quantization and verification lab</h2>
+    </div>
+
+    <section class="panel wide" aria-labelledby="lab-ops-title">
+      <h3 id="lab-ops-title">Four-opcode comparator</h3>
+      <p class="hint">Each row is measured by running the real cycle-accurate twin, not by reading the tables on this page. Select a row to load that operation into the workbench above.</p>
+      <div class="table-wrap">
+        <table class="spec" id="lab-ops-table">
+          <caption>Measured latency, worst error and known-answer checks for each of the four opcodes</caption>
+          <thead><tr><th scope="col">ui_in[7:6]</th><th scope="col">Operation</th><th scope="col">Latency</th><th scope="col">Worst measured error</th><th scope="col">Checks</th><th scope="col">Verdict</th></tr></thead>
+          <tbody id="lab-op-rows"></tbody>
+        </table>
+      </div>
+      <p class="hint" id="lab-op-status">Select a row to run that operation on the chip above.</p>
+    </section>
+
+    <div class="lab-charts">
+      <section class="panel" aria-labelledby="lab-rot-title">
+        <h3 id="lab-rot-title">Rotation error, all 64 angles</h3>
+        <p class="hint">Signed residual of the Q1.7 output against Math.cos and Math.sin, in LSB. Select any point to load that angle into the workbench.</p>
+        <svg id="lab-rot-svg" viewBox="0 0 480 320" role="img" aria-label="Cosine and sine residuals in LSB for every encodable angle"></svg>
+        <ul class="key" aria-label="Chart key">
+          <li><i class="sw sw-vec" aria-hidden="true"></i>cos residual</li>
+          <li><i class="sw sw-target" aria-hidden="true"></i>sin residual</li>
+        </ul>
+        <p class="hint" id="lab-rot-status"></p>
+      </section>
+      <section class="panel" aria-labelledby="lab-rad-title">
+        <h3 id="lab-rad-title">Vectoring error versus input radius</h3>
+        <p class="hint">Inputs march out along the (4, 3) direction inside the signed 6 bit range. Select a point to load that vector.</p>
+        <svg id="lab-rad-svg" viewBox="0 0 480 320" role="img" aria-label="Length and angle errors in counts versus input radius"></svg>
+        <ul class="key" aria-label="Chart key">
+          <li><i class="sw sw-vec" aria-hidden="true"></i>length error</li>
+          <li><i class="sw sw-target" aria-hidden="true"></i>angle error</li>
+        </ul>
+        <p class="hint" id="lab-rad-status"></p>
+      </section>
+      <section class="panel" aria-labelledby="lab-conv-title">
+        <h3 id="lab-conv-title">Vectoring convergence, stage by stage</h3>
+        <p class="hint">The y residual after each of the eight micro-rotations for the selected vector. Select a stage to inspect it.</p>
+        <svg id="lab-conv-svg" viewBox="0 0 480 320" role="img" aria-label="Magnitude of the y residual after each micro-rotation stage"></svg>
+        <p class="hint" id="lab-conv-status"></p>
+      </section>
+    </div>
+
+    <section class="panel wide" aria-labelledby="lab-brief-title">
+      <h3 id="lab-brief-title">Audited silicon verification brief</h3>
+      <p class="hint">One canonical JSON payload is hashed once, and that same SHA-256 stamps the fingerprint here and the JSON, CSV and Markdown exports. The CSV export prefixes leading formula characters with an apostrophe.</p>
+      <div class="lab-audit-bar">
+        <code class="lab-digest" id="lab-digest">sha256 pending</code>
+        <div class="btn-row">
+          <button type="button" class="btn btn-small" id="lab-btn-json">JSON</button>
+          <button type="button" class="btn btn-small" id="lab-btn-csv">CSV</button>
+          <button type="button" class="btn btn-small" id="lab-btn-md">Markdown</button>
+          <button type="button" class="btn btn-small" id="lab-btn-share">Copy share link</button>
+          <button type="button" class="btn btn-small" id="lab-btn-verify">Verify digest</button>
+          <button type="button" class="btn btn-small" id="lab-btn-tamper">1-LSB tamper demo</button>
+        </div>
+      </div>
+      <p class="hint" id="lab-verify-status">Digest parity pending.</p>
+      <pre class="lab-preview" id="lab-preview" tabindex="0" aria-label="Verification brief export preview"></pre>
+    </section>
+
+    <section class="panel wide" aria-labelledby="lab-test-title">
+      <h3 id="lab-test-title">Deterministic self-tests</h3>
+      <p class="hint">The same checks this page runs in Node also run here in the browser, against the live engine.</p>
+      <div class="btn-row lab-st-bar">
+        <button type="button" class="btn btn-primary" id="lab-btn-selftest">Run self-tests</button>
+        <span class="lab-st-summary" id="lab-st-summary">not run</span>
+      </div>
+      <ol class="lab-st-list" id="lab-st-list"></ol>
+    </section>
+  </section>
+
   <section class="band" id="datapath" aria-labelledby="dp-title">
     <div class="band-head">
       <h2 id="dp-title">How the datapath works</h2>
@@ -352,6 +430,7 @@
 </footer>
 
 <script src="engine.js"></script>
+<script src="cordic-lab.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

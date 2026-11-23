@@ -5,13 +5,14 @@
  */
 (function (root, factory) {
   const E = typeof module === "object" && module.exports ? require("./engine.js") : root.CordicEngine;
-  const api = factory(E);
+  const L = typeof module === "object" && module.exports ? require("./cordic-lab.js") : root.CordicLab;
+  const api = factory(E, L);
   if (typeof module === "object" && module.exports) module.exports = api;
   else {
     root.CordicApp = api;
     if (typeof document !== "undefined" && document.getElementById("wave")) api.init(document, window);
   }
-})(typeof self !== "undefined" ? self : this, function (E) {
+})(typeof self !== "undefined" ? self : this, function (E, L) {
   "use strict";
 
   const WAVE_CYCLES = 30;
@@ -611,6 +612,434 @@
       decodeText();
     }
 
+    // ---------- quantization and verification lab ----------
+    const labApi = L && typeof L.createLab === "function" ? L.createLab(E) : null;
+    const lab = { a: 11, x: 12, y: 9, r: 15, s: 0, data: null, brief: null, conv: null };
+
+    const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const milli = (m) => (m / 1000).toFixed(2);
+
+    function labSnapshot() {
+      return { angle: lab.a, vectorX: lab.x, vectorY: lab.y, radius: lab.r, stage: lab.s };
+    }
+
+    function holdN(n) {
+      return Array.from({ length: n }, () => ({}));
+    }
+
+    function setPins(ui, uio) {
+      S.ui = ui & 0xff;
+      S.uio = uio & 0x0f;
+      syncSwitches();
+      describePins();
+      renderOutputs();
+      renderPinout();
+    }
+
+    function loadRotation(a) {
+      setPins((E.OP.ROTATE << 6) | (a & 0x3f), 0);
+      enqueue([{ uio: 1 }, { uio: 0 }].concat(holdN(11)));
+    }
+
+    function loadVector(x, y) {
+      setPins((E.OP.VECTOR << 6) | (x & 0x3f), 0);
+      enqueue([{ uio: 1 }, { uio: 0 },
+        { ui: (E.OP.VECTOR << 6) | (y & 0x3f), uio: 2 }, { uio: 3 }, { uio: 2 },
+      ].concat(holdN(10), [{ uio: 6 }]));
+    }
+
+    function loadMacDemo() {
+      const ui = (E.OP.MAC << 6) | 7;
+      setPins(ui, 8);
+      const q = [{ ui, uio: 10 }, { uio: 11 }, { uio: 10 }];
+      for (let i = 0; i < 3; i++) q.push({ uio: 9 }, { uio: 8 });
+      enqueue(q.concat(holdN(2)));
+    }
+
+    function loadPrngDemo() {
+      setPins((E.OP.PRNG << 6) | 1, 0);
+      enqueue([{ uio: 1 }, { uio: 0 }].concat(holdN(24)));
+    }
+
+    function loadOpcodeDemo(op) {
+      if (op === 0) loadRotation(lab.a);
+      else if (op === 1) loadVector(lab.x, lab.y);
+      else if (op === 2) loadMacDemo();
+      else loadPrngDemo();
+      text("lab-op-status", `Loaded opcode ${op.toString(2).padStart(2, "0")} into the workbench. The clock runs it above.`);
+    }
+
+    function bindLabTargets(rootEl, attr, fn) {
+      if (!rootEl || !rootEl.children) return;
+      Array.prototype.forEach.call(rootEl.children, (el) => {
+        if (!el.getAttribute) return;
+        const v = el.getAttribute(attr);
+        if (v === null || v === undefined) return;
+        const go = () => fn(Number.isNaN(Number(v)) ? v : Number(v));
+        el.addEventListener("click", go);
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
+        });
+      });
+    }
+
+    function renderOpsRows() {
+      const tb = $("lab-op-rows");
+      if (!tb || !lab.data) return;
+      const errText = (r) => {
+        if (r.op === 0) return `cos ${milli(r.worstCosMilliLsb)} LSB, sin ${milli(r.worstSinMilliLsb)} LSB`;
+        if (r.op === 1) return `length ${milli(r.worstMagMilli)} counts, angle ${milli(r.worstAngMilli)} counts`;
+        if (r.op === 2) return "exact, clamps at -128 and +127";
+        return `${r.lfsrUnique}/255 states, CRC ${r.crcKat}, BIST ${r.bist}`;
+      };
+      tb.innerHTML = lab.data.opcodes.map((r) =>
+        `<tr class="lab-op" data-op="${r.op}" tabindex="0" role="button" aria-label="load opcode ${r.opcode}, ${esc(r.name)}, into the workbench"><th scope="row"><code>${r.opcode}</code></th><td>${esc(r.name)}</td><td class="num">${r.latencyCycles} clk</td><td>${esc(errText(r))}</td><td>${esc(r.detail)}</td><td><span class="lab-verdict ${r.pass ? "lab-pass" : "lab-fail"}">${r.pass ? "PASS" : "FAIL"}</span></td></tr>`
+      ).join("");
+      bindLabTargets(tb, "data-op", (op) => loadOpcodeDemo(op));
+    }
+
+    function labConv() {
+      if (!lab.conv || lab.conv.x !== lab.x || lab.conv.y !== lab.y) {
+        lab.conv = labApi.stageConvergence(lab.x, lab.y);
+      }
+      return lab.conv;
+    }
+
+    function renderRotChart() {
+      const svg = $("lab-rot-svg");
+      if (!svg || !lab.data) return;
+      const p = lab.data.rotation;
+      const W = 480, H = 320, padL = 36, padR = 12, padT = 16, padB = 34;
+      const yMax = 2.4;
+      const X = (a) => padL + ((a + 32) / 64) * (W - padL - padR);
+      const Y = (e) => padT + ((yMax - e) / (2 * yMax)) * (H - padT - padB);
+      let g = "";
+      for (const e of [-2, -1, 0, 1, 2]) {
+        const y = Y(e).toFixed(1);
+        g += `<line class="${e === 0 ? "lc-zero" : "lc-grid"}" x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}"/>` +
+          `<text class="lc-txt" x="${padL - 5}" y="${Number(y) + 3}" text-anchor="end">${e > 0 ? "+" + e : e}</text>`;
+      }
+      for (const a of [-32, -16, 0, 16, 31]) {
+        const x = X(a).toFixed(1);
+        g += `<line class="lc-grid" x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}"/>` +
+          `<text class="lc-txt" x="${x}" y="${H - padB + 14}" text-anchor="middle">${a}</text>`;
+      }
+      g += `<text class="lc-txt" x="${W - padR}" y="${H - padB + 14}" text-anchor="end">angle, pi/64 units</text>`;
+      g += `<text class="lc-txt" x="${padL}" y="${padT - 4}">residual, LSB</text>`;
+      const pts = (key) => p.angles.map((t) => X(t.angle).toFixed(1) + "," + Y(t[key] / 1000).toFixed(1)).join(" ");
+      g += `<polyline class="lc-cos" points="${pts("cosErrMilli")}"/>`;
+      g += `<polyline class="lc-sin" points="${pts("sinErrMilli")}"/>`;
+      const worst = (a, ser, v) => {
+        const lx = Math.min(Math.max(X(a) + 8, padL + 4), W - padR - 118);
+        const ly = Y(v) - 8 > padT + 10 ? Y(v) - 8 : Y(v) + 16;
+        return `<text class="lc-label" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}">worst ${ser} ${v.toFixed(2)} LSB at ${a}</text>`;
+      };
+      const wa = p.angles.find((t) => t.angle === p.worstCosAngle);
+      const wb = p.angles.find((t) => t.angle === p.worstSinAngle);
+      g += worst(p.worstCosAngle, "cos", wa.cosErrMilli / 1000);
+      g += worst(p.worstSinAngle, "sin", wb.sinErrMilli / 1000);
+      const colW = (W - padL - padR) / 64;
+      for (const t of p.angles) {
+        const cx = X(t.angle).toFixed(1);
+        const cv = t.cosErrMilli / 1000;
+        const sv = t.sinErrMilli / 1000;
+        const sel = t.angle === lab.a;
+        const cw = t.angle === p.worstCosAngle ? " worst" : "";
+        const sw2 = t.angle === p.worstSinAngle ? " worst" : "";
+        g += `<g class="lab-mk${sel ? " sel" : ""}" data-angle="${t.angle}" tabindex="0" role="button" aria-label="angle ${t.angle}: cos residual ${cv.toFixed(2)} LSB, sin residual ${sv.toFixed(2)} LSB">` +
+          `<rect class="lab-hit" x="${(X(t.angle) - colW / 2).toFixed(1)}" y="${padT}" width="${colW.toFixed(1)}" height="${H - padT - padB}"/>` +
+          `<circle class="lab-dot dot-cos${cw}" cx="${cx}" cy="${Y(cv).toFixed(1)}" r="3"/>` +
+          `<circle class="lab-dot dot-sin${sw2}" cx="${cx}" cy="${Y(sv).toFixed(1)}" r="3"/></g>`;
+      }
+      svg.innerHTML = g;
+      bindLabTargets(svg, "data-angle", (a) => selectLabAngle(a));
+      const st = $("lab-rot-status");
+      if (st) {
+        const t = p.angles.find((q) => q.angle === lab.a);
+        st.textContent = `Angle ${lab.a} (${(lab.a * 180 / 64).toFixed(1)} degrees): cos residual ${milli(t.cosErrMilli)} LSB, sin residual ${milli(t.sinErrMilli)} LSB. Worst: cos ${milli(p.worstCosMilliLsb)} at ${p.worstCosAngle}, sin ${milli(p.worstSinMilliLsb)} at ${p.worstSinAngle}.`;
+      }
+    }
+
+    function renderRadChart() {
+      const svg = $("lab-rad-svg");
+      if (!svg || !lab.data) return;
+      const sw = lab.data.radius;
+      const W = 480, H = 320, padL = 36, padR = 12, padT = 16, padB = 34;
+      let yMin = -0.5;
+      let yMax = 2;
+      for (const p of sw.points) {
+        yMin = Math.min(yMin, p.magErrMilli / 1000);
+        yMax = Math.max(yMax, p.angErrMilli / 1000 * 1.1, p.magErrMilli / 1000);
+      }
+      const X = (r) => padL + ((r - sw.rMin) / (sw.rMax - sw.rMin)) * (W - padL - padR);
+      const Y = (e) => padT + ((yMax - e) / (yMax - yMin)) * (H - padT - padB);
+      const yTicks = [];
+      for (let e = Math.ceil(yMin); e <= Math.floor(yMax); e++) yTicks.push(e);
+      let g = "";
+      for (const e of yTicks) {
+        const y = Y(e).toFixed(1);
+        g += `<line class="${e === 0 ? "lc-zero" : "lc-grid"}" x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}"/>` +
+          `<text class="lc-txt" x="${padL - 5}" y="${Number(y) + 3}" text-anchor="end">${e}</text>`;
+      }
+      for (let r = Math.ceil(sw.rMin / 5) * 5; r <= sw.rMax; r += 5) {
+        const x = X(r).toFixed(1);
+        g += `<line class="lc-grid" x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}"/>` +
+          `<text class="lc-txt" x="${x}" y="${H - padB + 14}" text-anchor="middle">${r}</text>`;
+      }
+      g += `<text class="lc-txt" x="${W - padR}" y="${H - padB + 14}" text-anchor="end">input radius</text>`;
+      g += `<text class="lc-txt" x="${padL}" y="${padT - 4}">error, counts</text>`;
+      const pts = (key) => sw.points.map((p) => X(p.r).toFixed(1) + "," + Y(p[key] / 1000).toFixed(1)).join(" ");
+      g += `<polyline class="lc-cos" points="${pts("magErrMilli")}"/>`;
+      g += `<polyline class="lc-sin" points="${pts("angErrMilli")}"/>`;
+      const wp = sw.points.find((p) => p.r === sw.worstAngR);
+      if (wp) {
+        const v = wp.angErrMilli / 1000;
+        const lx = Math.min(Math.max(X(wp.r) + 8, padL + 4), W - padR - 128);
+        const ly = Y(v) - 8 > padT + 10 ? Y(v) - 8 : Y(v) + 16;
+        g += `<text class="lc-label" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}">worst angle ${v.toFixed(2)} at r=${wp.r}</text>`;
+      }
+      const colW = (W - padL - padR) / (sw.rMax - sw.rMin + 1);
+      sw.points.forEach((p, i) => {
+        const cx = X(p.r).toFixed(1);
+        const mv = p.magErrMilli / 1000;
+        const av = p.angErrMilli / 1000;
+        const sel = p.r === lab.r;
+        const w = p.r === sw.worstAngR || p.r === sw.worstMagR;
+        g += `<g class="lab-mk${sel ? " sel" : ""}" data-radius="${i}" tabindex="0" role="button" aria-label="radius ${p.r}, vector (${p.x}, ${p.y}): length error ${mv.toFixed(2)} counts, angle error ${av.toFixed(2)} counts">` +
+          `<rect class="lab-hit" x="${(X(p.r) - colW / 2).toFixed(1)}" y="${padT}" width="${colW.toFixed(1)}" height="${H - padT - padB}"/>` +
+          `<circle class="lab-dot dot-mag${w ? " worst" : ""}" cx="${cx}" cy="${Y(mv).toFixed(1)}" r="3"/>` +
+          `<circle class="lab-dot dot-ang${w ? " worst" : ""}" cx="${cx}" cy="${Y(av).toFixed(1)}" r="3"/></g>`;
+      });
+      svg.innerHTML = g;
+      bindLabTargets(svg, "data-radius", (i) => selectLabRadius(i));
+      const st = $("lab-rad-status");
+      if (st) {
+        const p = sw.points.find((q) => q.r === lab.r);
+        st.textContent = `Radius ${lab.r}, vector (${p.x}, ${p.y}): length error ${milli(p.magErrMilli)} counts, angle error ${milli(p.angErrMilli)} counts.`;
+      }
+    }
+
+    function renderConvChart() {
+      const svg = $("lab-conv-svg");
+      if (!svg || !labApi) return;
+      const conv = labConv();
+      const W = 480, H = 320, padL = 44, padR = 12, padT = 16, padB = 34;
+      const yMax = Math.max(4, conv.stages[0] ? conv.stages[0].resY * 1.1 : 4);
+      const X = (s) => padL + ((s + 0.5) / 8) * (W - padL - padR);
+      const Y = (v) => padT + (1 - v / yMax) * (H - padT - padB);
+      let g = `<line class="lc-zero" x1="${padL}" y1="${Y(0)}" x2="${W - padR}" y2="${Y(0)}"/>`;
+      const step = yMax > 200 ? 100 : yMax > 60 ? 25 : yMax > 20 ? 10 : 5;
+      for (let v = 0; v <= yMax; v += step) {
+        const y = Y(v).toFixed(1);
+        g += `<line class="${v === 0 ? "lc-zero" : "lc-grid"}" x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}"/>` +
+          `<text class="lc-txt" x="${padL - 5}" y="${Number(y) + 3}" text-anchor="end">${v}</text>`;
+      }
+      for (const st2 of conv.stages) {
+        const x = X(st2.stage).toFixed(1);
+        const y = Y(st2.resY).toFixed(1);
+        const bw = ((W - padL - padR) / 8 * 0.5).toFixed(1);
+        g += `<rect class="lc-bar" x="${(X(st2.stage) - (W - padL - padR) / 16).toFixed(1)}" y="${y}" width="${bw}" height="${(Y(0) - Number(y)).toFixed(1)}"/>`;
+        g += `<text class="lc-txt" x="${x}" y="${H - padB + 14}" text-anchor="middle">${st2.stage}</text>`;
+        const sel = st2.stage === lab.s;
+        g += `<g class="lab-mk${sel ? " sel" : ""}" data-stage="${st2.stage}" tabindex="0" role="button" aria-label="stage ${st2.stage}, y residual ${st2.resY}, direction ${st2.d > 0 ? "plus" : "minus"}"><rect class="lab-hit" x="${(X(st2.stage) - (W - padL - padR) / 16).toFixed(1)}" y="${padT}" width="${bw}" height="${H - padT - padB}"/><circle class="lab-dot" cx="${x}" cy="${y}" r="3.4"/></g>`;
+      }
+      g += `<text class="lc-txt" x="${W - padR}" y="${H - padB + 14}" text-anchor="end">stage</text>`;
+      g += `<text class="lc-txt" x="${padL}" y="${padT - 4}">|y| residual</text>`;
+      const f = conv.stages[lab.s] || conv.stages[0];
+      g += `<text class="lc-label" x="${(X(lab.s) + 10 > W - padR - 150 ? X(lab.s) - 150 : X(lab.s) + 10).toFixed(1)}" y="${(Y(f.resY) - 10 < padT + 8 ? Y(f.resY) + 18 : Y(f.resY) - 10).toFixed(1)}">stage ${lab.s}: d=${f.d > 0 ? "+" : "-"}, |y| ${f.resY}</text>`;
+      svg.innerHTML = g;
+      bindLabTargets(svg, "data-stage", (s) => selectLabStage(s));
+      const st = $("lab-conv-status");
+      if (st) {
+        st.textContent = `Vector (${lab.x}, ${lab.y}): after stage ${f.stage} the y residual is ${f.resY} counts, z holds ${f.z}. Final |y| residual ${conv.resYFinal}.`;
+      }
+    }
+
+    function renderLabDigest() {
+      if (!labApi) return;
+      try {
+        lab.brief = labApi.buildAuditBrief(labSnapshot());
+      } catch (e) {
+        lab.brief = null;
+      }
+      text("lab-digest", lab.brief ? "sha256 " + lab.brief.auditDigest : "sha256 unavailable");
+    }
+
+    function renderLab() {
+      const section = $("lab");
+      if (!labApi) {
+        if (section) section.hidden = true;
+        return;
+      }
+      if (!section) return;
+      if (!lab.data) lab.data = labApi.buildLabData();
+      renderOpsRows();
+      renderRotChart();
+      renderRadChart();
+      renderConvChart();
+      renderLabDigest();
+    }
+
+    function selectLabAngle(a) {
+      lab.a = a;
+      loadRotation(a);
+      renderRotChart();
+      renderLabDigest();
+      syncLabHash();
+    }
+
+    function selectLabRadius(i) {
+      const p = lab.data && lab.data.radius.points[i];
+      if (!p) return;
+      lab.r = p.r;
+      lab.x = p.x;
+      lab.y = p.y;
+      lab.conv = null;
+      loadVector(p.x, p.y);
+      renderRadChart();
+      renderConvChart();
+      renderLabDigest();
+      syncLabHash();
+    }
+
+    function selectLabStage(s) {
+      lab.s = s;
+      renderConvChart();
+      renderLabDigest();
+      syncLabHash();
+    }
+
+    function downloadText(filename, txt, mime) {
+      try {
+        if (!doc.createElement || typeof win.Blob !== "function" || !win.URL || !win.URL.createObjectURL) return false;
+        const a = doc.createElement("a");
+        a.href = win.URL.createObjectURL(new win.Blob([txt], { type: mime || "text/plain" }));
+        a.download = filename;
+        const host = doc.body || doc.documentElement;
+        if (!host || !host.appendChild) return false;
+        host.appendChild(a);
+        a.click();
+        if (a.remove) a.remove();
+        if (win.URL.revokeObjectURL) win.setTimeout(() => win.URL.revokeObjectURL(a.href), 1000);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function showLabExport(kind) {
+      if (!lab.brief) return;
+      const map = { json: "exportJsonBrief", csv: "exportCsvBrief", md: "exportMarkdownBrief" };
+      const name = map[kind];
+      if (!name) return;
+      const txt = labApi[name](lab.brief);
+      const pre = $("lab-preview");
+      if (pre) pre.textContent = txt;
+      const ext = kind === "md" ? "md" : kind;
+      downloadText(`cordic-alu-verification-brief.${ext}`, txt, kind === "json" ? "application/json" : "text/plain");
+    }
+
+    function runLabVerify() {
+      const st = $("lab-verify-status");
+      if (!lab.brief) { if (st) st.textContent = "No brief built yet."; return; }
+      const r = labApi.verifyAuditBrief(lab.brief);
+      st.textContent = `sha256 ${lab.brief.auditDigest.slice(0, 20)}... verifies ${r.ok ? "clean" : "FAILED (" + r.reason + ")"}.`;
+    }
+
+    function runLabTamper() {
+      const st = $("lab-verify-status");
+      if (!lab.brief) { if (st) st.textContent = "No brief built yet."; return; }
+      const bad = labApi.verifyAuditBrief(labApi.tamperAuditBrief(lab.brief));
+      st.textContent = `Mutated copy (plus one LSB on the worst cosine residual): ${bad.ok ? "NOT DETECTED" : "TAMPER DETECTED (" + bad.reason + ")"}.`;
+    }
+
+    function shareLabLink() {
+      const st = $("lab-verify-status");
+      const h = labApi.encodeBookmarkHash({ v: 1, a: lab.a, x: lab.x, y: lab.y, r: lab.r, s: lab.s });
+      if (!h) { if (st) st.textContent = "Share link unavailable in this state."; return; }
+      const loc = win.location;
+      const base = loc && loc.href ? String(loc.href).split("#")[0] : "";
+      if (loc) { try { loc.hash = h; } catch (e) { void e; } }
+      const pre = $("lab-preview");
+      if (pre) pre.textContent = base + h;
+      if (st) st.textContent = "Bookmark hash encodes the angle, vector, radius and stage selections.";
+      try {
+        if (win.navigator && win.navigator.clipboard && win.navigator.clipboard.writeText) {
+          win.navigator.clipboard.writeText(base + h);
+        }
+      } catch (e) { void e; }
+    }
+
+    function runLabSelfTests() {
+      const sum = $("lab-st-summary");
+      const list = $("lab-st-list");
+      if (!labApi) return;
+      if (sum) { sum.textContent = "running"; sum.setAttribute("class", "lab-st-summary"); }
+      let res;
+      try {
+        res = labApi.runLabSelfTests();
+      } catch (e) {
+        res = { total: 0, passed: 0, ok: false, results: [] };
+      }
+      if (sum) {
+        sum.textContent = `${res.passed}/${res.total} passing`;
+        sum.setAttribute("class", "lab-st-summary " + (res.ok ? "pass" : "fail"));
+      }
+      if (list) {
+        list.innerHTML = res.results.map((r) =>
+          `<li class="${r.ok ? "" : "fail"}"><span class="lab-st-id">${esc(r.id)}</span> ${esc(r.name)}<span class="lab-st-detail">${esc(r.detail)}</span></li>`
+        ).join("");
+      }
+    }
+
+    function syncLabHash() {
+      if (!labApi) return;
+      const h = labApi.encodeBookmarkHash({ v: 1, a: lab.a, x: lab.x, y: lab.y, r: lab.r, s: lab.s });
+      if (!h) return;
+      try {
+        if (win.history && win.history.replaceState) {
+          win.history.replaceState(null, "", h);
+        } else if (win.location) {
+          win.location.hash = h;
+        }
+      } catch (e) {
+        try { if (win.location) win.location.hash = h; } catch (e2) { void e2; }
+      }
+    }
+
+    function restoreLabFromHash() {
+      const loc = win.location;
+      if (!labApi || !loc || typeof loc.hash !== "string" || loc.hash.indexOf("clab=") < 0) return false;
+      const d = labApi.decodeBookmarkHash(loc.hash);
+      if (!d.ok || !d.state) return false;
+      lab.a = d.state.a;
+      lab.x = d.state.x;
+      lab.y = d.state.y;
+      lab.r = d.state.r;
+      lab.s = d.state.s;
+      lab.conv = null;
+      return true;
+    }
+
+    function initLab() {
+      const section = $("lab");
+      if (!labApi) {
+        if (section) section.hidden = true;
+        return;
+      }
+      if (!section) return;
+      restoreLabFromHash();
+      on("lab-btn-json", () => showLabExport("json"));
+      on("lab-btn-csv", () => showLabExport("csv"));
+      on("lab-btn-md", () => showLabExport("md"));
+      on("lab-btn-share", shareLabLink);
+      on("lab-btn-verify", runLabVerify);
+      on("lab-btn-tamper", runLabTamper);
+      on("lab-btn-selftest", runLabSelfTests);
+      renderLab();
+      S.lab = lab;
+    }
+
     Array.prototype.forEach.call(doc.querySelectorAll(".dip[data-bus]"), (el) => {
       el.addEventListener("click", () => toggleBit(el.getAttribute("data-bus"), Number(el.getAttribute("data-bit"))));
     });
@@ -654,6 +1083,7 @@
     renderAll();
     startHero();
     fillAccuracy();
+    initLab();
 
     return S;
   }

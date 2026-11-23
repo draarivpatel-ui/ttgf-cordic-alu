@@ -11,7 +11,7 @@ It is a multiplier-free CORDIC and fixed-point tile with four operations selecte
 | 10 | Saturating accumulate, gain 1 or 3 | 8 bit signed accumulator and an overflow flag |
 | 11 | Galois LFSR (period 255) and CRC-8 | pseudo random bytes and a checksum |
 
-Open `index.html` (or the project page) for an interactive workbench with the input switches, a clock, a logic analyzer view with VCD export, a unit circle view of the eight micro-rotations, and a floorplan sketch.
+Open `index.html` (or the project page) for an interactive workbench with the input switches, a clock, a logic analyzer view with VCD export, a unit circle view of the eight micro-rotations, a floorplan sketch, and a quantization and verification lab: a four-opcode comparator, measured error charts, an audited SHA-256 brief exporter with a tamper demo, and in-page self-tests.
 
 ## What is verified
 
@@ -29,6 +29,8 @@ Open `index.html` (or the project page) for an interactive workbench with the in
 | Tiny Tapeout `gds` workflow on GitHub (LibreLane, GF180MCU 7 track library, run 40216982627) | built. Mapped to 894 standard cells (75 `dffq_1`) with a synthesized area of 19,575 um^2, 24 percent of it flip-flops, inside a core of 51,967 um^2. Magic and routing DRC reported clear |
 | `precheck` and `gl_test` jobs in the same run | both succeeded, precheck DRC reported 0 violations, the gate-level test passed |
 | `test` workflow on GitHub (cocotb under Icarus Verilog) | succeeded |
+| `npm test` (`node --test`, unit, page smoke, lab and Icarus co-simulation) | 591 tests pass, 0 skipped |
+| Lab self-tests (`cordic-lab.js`, run in page and in Node) | 26 of 26 pass: SHA-256 known-answer and 0 to 160 byte boundary vectors, all 64 angle bounds, MAC saturation, LFSR period 255, CRC-8 0xF4 and BIST 0x8E, digest parity across JSON, CSV and Markdown exports, 1-LSB tamper detection, `#clab=` codec round-trip and hostile input rejection |
 
 ## What is not verified
 
@@ -40,7 +42,7 @@ Open `index.html` (or the project page) for an interactive workbench with the in
 ## Run the checks
 
 ```
-npm test                       # unit, co-simulation and page smoke tests (needs iverilog for the co-simulation)
+npm test                       # 591 node --test checks: unit, page smoke, lab and co-simulation (needs iverilog)
 python3 tools/synth_stats.py   # re-run Yosys and rewrite docs/synth-stats.json
 cd test && make                # cocotb tests, from a path without spaces
 ```
@@ -53,6 +55,7 @@ cd test && make                # cocotb tests, from a path without spaces
 | `info.yaml`, `docs/info.md` | Tiny Tapeout metadata and datasheet text |
 | `test/` | Tiny Tapeout testbench, cocotb tests and a replay bench for the co-simulation |
 | `engine.js` | cycle accurate JavaScript twin of the Verilog |
+| `cordic-lab.js` | deterministic audit lab: measured sweeps, canonical SHA-256 brief digests, CSV/Markdown/JSON exporters, the fail-closed `#clab=` bookmark codec and the self-test runner |
 | `index.html`, `styles.css`, `app.js` | the workbench page |
 | `tests/` | `node --test` suites |
 | `WRITEUP.md` | measured facts to write from, not a write up |

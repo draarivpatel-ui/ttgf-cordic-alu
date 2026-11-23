@@ -109,9 +109,9 @@ function makeEnv() {
 }
 
 // ---------- page and file hygiene ----------
-const textFiles = ["index.html", "styles.css", "app.js", "engine.js", "README.md", "WRITEUP.md", "NOTES.md",
+const textFiles = ["index.html", "styles.css", "app.js", "engine.js", "cordic-lab.js", "favicon.svg", "README.md", "WRITEUP.md", "NOTES.md",
   "info.yaml", "docs/info.md", "src/project.v", "test/tb.v", "test/test.py", "test/replay.v", "package.json",
-  "tests/engine.test.js", "tests/dom-smoke.test.js", "tests/cosim.test.js", "tests/helpers.js", "tools/synth_stats.py"];
+  "tests/engine.test.js", "tests/dom-smoke.test.js", "tests/cosim.test.js", "tests/cordic-lab.test.js", "tests/helpers.js", "tools/synth_stats.py"];
 
 test("no em dash or en dash in any source, doc or test file", () => {
   const dashes = new RegExp("[" + String.fromCharCode(0x2013) + String.fromCharCode(0x2014) + "]");
