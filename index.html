@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>tt_um_aariv_cordic_alu | CORDIC and fixed-point tile, simulated in your browser</title>
   <meta name="description" content="A multiplier-free CORDIC and fixed-point ALU tile for Tiny Tapeout GF180MCU, with a bit-exact cycle simulator, logic analyzer waveforms and a unit circle view.">
   <meta name="theme-color" content="#F6F4EE">
@@ -39,7 +41,7 @@
   </a>
 </header>
 
-<main id="top">
+<main id="top" tabindex="-1">
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-copy">
       <h1 id="hero-title">Sine, cosine and angles from nothing but shifts and adds.</h1>
@@ -195,7 +197,7 @@
     </div>
   </section>
 
-  <section class="band" id="lab" aria-labelledby="lab-title">
+  <section class="band" tabindex="-1" id="lab" aria-labelledby="lab-title">
     <div class="band-head">
       <h2 id="lab-title">Quantization and verification lab</h2>
     </div>
@@ -271,7 +273,7 @@
     </section>
   </section>
 
-  <section class="band" id="datapath" aria-labelledby="dp-title">
+  <section class="band" tabindex="-1" id="datapath" aria-labelledby="dp-title">
     <div class="band-head">
       <h2 id="dp-title">How the datapath works</h2>
       <p>CORDIC turns a rotation into a staircase of tiny, fixed turns. Each turn is a shift and an add, so the chip never needs a multiplier.</p>
@@ -349,7 +351,7 @@
     <p class="hint">One LSB is 1/128, about 0.8 percent of full scale. One angle count is 1.4 degrees. Vectors shorter than 4 units lose precision because the registers hold only 3 fractional bits there, with errors up to about 6 counts.</p>
   </section>
 
-  <section class="band" id="floorplan" aria-labelledby="fp-title">
+  <section class="band" tabindex="-1" id="floorplan" aria-labelledby="fp-title">
     <div class="band-head">
       <h2 id="fp-title">Floorplan sketch</h2>
       <p>The tile is 340 by 160 micrometres. Rectangles below are drawn with area proportional to each module's generic gate count from Yosys. This is a sketch of relative size. It is not a placed and routed layout.</p>
@@ -372,7 +374,7 @@
     <p class="hint fp-note">The Tiny Tapeout GDS workflow mapped the design to 894 GF180MCU cells with 19,575 square micrometres of cell area, inside a core of 51,967 square micrometres, so it does fit one tile. The rectangles above use the generic counts from the table, so they show relative size only.</p>
   </section>
 
-  <section class="band" id="pinout" aria-labelledby="po-title">
+  <section class="band" tabindex="-1" id="pinout" aria-labelledby="po-title">
     <div class="band-head">
       <h2 id="po-title">Pinout</h2>
       <p>The tile has the standard Tiny Tapeout interface. Pin colour follows the live pin state in the workbench. Select a pin for its role.</p>
@@ -396,7 +398,7 @@
     </div>
   </section>
 
-  <section class="band" id="verification" aria-labelledby="ver-title">
+  <section class="band" tabindex="-1" id="verification" aria-labelledby="ver-title">
     <div class="band-head">
       <h2 id="ver-title">What has been checked, and what has not</h2>
     </div>
