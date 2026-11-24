@@ -29,7 +29,7 @@ Open `index.html` (or the project page) for an interactive workbench with the in
 | Tiny Tapeout `gds` workflow on GitHub (LibreLane, GF180MCU 7 track library, run 40216982627) | built. Mapped to 894 standard cells (75 `dffq_1`) with a synthesized area of 19,575 um^2, 24 percent of it flip-flops, inside a core of 51,967 um^2. Magic and routing DRC reported clear |
 | `precheck` and `gl_test` jobs in the same run | both succeeded, precheck DRC reported 0 violations, the gate-level test passed |
 | `test` workflow on GitHub (cocotb under Icarus Verilog) | succeeded |
-| `npm test` (`node --test`, unit, page smoke, lab and Icarus co-simulation) | 591 tests pass, 0 skipped |
+| `npm test` (`node --test`, unit, page smoke, lab and Icarus co-simulation) | 594 tests pass, 0 skipped |
 | Lab self-tests (`cordic-lab.js`, run in page and in Node) | 26 of 26 pass: SHA-256 known-answer and 0 to 160 byte boundary vectors, all 64 angle bounds, MAC saturation, LFSR period 255, CRC-8 0xF4 and BIST 0x8E, digest parity across JSON, CSV and Markdown exports, 1-LSB tamper detection, `#clab=` codec round-trip and hostile input rejection |
 
 ## What is not verified
