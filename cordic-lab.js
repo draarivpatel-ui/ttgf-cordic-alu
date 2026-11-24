@@ -726,6 +726,8 @@
     const vals = [];
     for (let i = 0; i < token.length; i++) vals.push(B64URL_ALPHABET.indexOf(token[i]));
     if (vals.length % 4 === 1) return null;
+    if (vals.length % 4 === 2 && (vals[vals.length - 1] & 0x0f) !== 0) return null;
+    if (vals.length % 4 === 3 && (vals[vals.length - 1] & 0x03) !== 0) return null;
     const bytes = [];
     for (let i = 0; i < vals.length; i += 4) {
       const a = vals[i];

@@ -147,7 +147,7 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 var(--space-lg); }
 .dips-1 { grid-template-columns: minmax(0, 1fr); max-width: 220px; }
 .dip { display: grid; grid-template-rows: auto auto auto; justify-items: center; gap: 2px; padding: var(--space-sm) 2px; min-height: 76px; background: var(--surface); color: var(--ink); border: var(--rule) solid var(--line-strong); border-radius: var(--radius); font: inherit; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
 .dip-name { font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-soft); line-height: 1.2; }
-.dip-role { font-size: 0.68rem; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.dip-role { font-size: 0.7rem; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
 .dip-val { font-family: var(--font-mono); font-weight: 600; font-size: var(--text-lg); }
 .dip:hover { border-color: var(--ink); }
 .dip:active { transform: translateY(1px); }
