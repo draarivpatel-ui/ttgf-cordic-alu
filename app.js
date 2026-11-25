@@ -507,6 +507,7 @@
       const svg = $("floor");
       const m = E.synthesizeGateNetlistMetrics();
       if (!svg) return;
+      const titleHtml = '<title id="floor-title">Relative size of the four Verilog modules inside a 340 by 160 micrometre tile</title>';
       const by = {};
       m.blocks.forEach((b) => { by[b.name] = b; });
       const core = by.aariv_cordic_core;
@@ -533,7 +534,7 @@
           : `<text class="big" x="${(p.x + 6).toFixed(2)}" y="${(p.y + 13).toFixed(2)}">${p.label}</text><text x="${(p.x + 6).toFixed(2)}" y="${(p.y + 24).toFixed(2)}">${p.b.cells} cells</text>`;
         g += `<g class="fp-block ${p.cls}" tabindex="0" role="button" data-name="${p.b.name}" aria-label="${p.b.name}, ${p.b.cells} cells, ${pct} percent"><rect x="${p.x.toFixed(2)}" y="${p.y.toFixed(2)}" width="${p.w.toFixed(2)}" height="${p.h.toFixed(2)}"/>${labels2}</g>`;
       });
-      svg.innerHTML = g;
+      svg.innerHTML = titleHtml + g;
       const rows = $("floor-rows");
       if (rows) {
         rows.innerHTML = m.blocks.map((b) => `<tr><th scope="row"><code>${b.name}</code></th><td class="num">${b.cells}</td><td class="num">${b.flipflops}</td><td class="num">${b.logic}</td></tr>`).join("") +

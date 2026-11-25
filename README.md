@@ -42,7 +42,7 @@ Open `index.html` (or the project page) for an interactive workbench with the in
 ## Run the checks
 
 ```
-npm test                       # 591 node --test checks: unit, page smoke, lab and co-simulation (needs iverilog)
+npm test                       # 597 node --test checks: unit, page smoke, lab and co-simulation (needs iverilog)
 python3 tools/synth_stats.py   # re-run Yosys and rewrite docs/synth-stats.json
 cd test && make                # cocotb tests, from a path without spaces
 ```

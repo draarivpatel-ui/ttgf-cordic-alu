@@ -314,8 +314,12 @@ table.spec { border-collapse: collapse; width: 100%; font-size: var(--text-sm); 
 
 }
 @media (max-width: 600px) {
+  html { scroll-padding-top: 116px; }
   main { padding: 0 var(--space-md); }
-  .bar { padding: 0 var(--space-md); gap: var(--space-sm); }
+  .bar { height: auto; min-height: 56px; flex-wrap: wrap; gap: 0 var(--space-sm); padding: 4px var(--space-md); }
+  .mark, .bar-link, .bar nav a { min-height: 36px; }
+  .bar-link { margin-left: auto; }
+  .bar nav { order: 3; flex: 1 0 100%; flex-wrap: wrap; margin-left: 0; overflow-x: visible; -webkit-mask-image: none; mask-image: none; }
   .bar nav a { padding: 0 var(--space-sm); }
   .fp-block text { font-size: 9px; }
   .fp-block text.big { font-size: 11px; }
