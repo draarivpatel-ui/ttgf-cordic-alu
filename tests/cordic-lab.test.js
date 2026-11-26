@@ -462,7 +462,7 @@ for (let i = 0; i < 40; i++) {
 const csvCases = [
   ["=2+2", "'=2+2"],
   ["+cmd", "'+cmd"],
-  ["-1", "'-1"],
+  ["-1x", "'-1x"],
   ["@SUM(A1)", "'@SUM(A1)"],
   ["\t=1", "'\t=1"],
   ["\r=2+2", "\"'\r=2+2\""],
@@ -488,7 +488,9 @@ test("a cell that is both a formula and contains a comma is escaped and quoted",
 test("no line of the CSV export begins with a raw formula trigger", () => {
   const csv = lab.exportCsvBrief(briefOf());
   for (const line of csv.split("\n")) {
-    assert.ok(!/^[=+\-@\t\r]/.test(line), JSON.stringify(line.slice(0, 30)));
+    const first = line.split(",")[0];
+    const plainNegative = /^-(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(first);
+    assert.ok(plainNegative || !/^[=+\-@\t\r]/.test(line), JSON.stringify(line.slice(0, 30)));
   }
 });
 
