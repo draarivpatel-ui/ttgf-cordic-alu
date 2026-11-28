@@ -1,12 +1,20 @@
 name: test
+
 on: [push, workflow_dispatch]
+
+permissions: {}
+
 jobs:
   test:
+    name: test
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v6
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           submodules: recursive
 
       - name: Install iverilog
@@ -14,8 +22,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y iverilog
 
       # Set Python up and install cocotb
-      - name: Setup python
-        uses: actions/setup-python@v6
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
 
@@ -32,14 +40,14 @@ jobs:
           python -m cocotb_tools.check_results results.xml
 
       - name: Test Summary
-        uses: test-summary/action@v2.4
+        uses: test-summary/action@31493c76ec9e7aa675f1585d3ed6f1da69269a86 # v2.4
         with:
           paths: "test/results.xml"
         if: always()
 
-      - name: upload waveform and test results
+      - name: Upload waveform and test results
         if: success() || failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: test-results
           path: |
