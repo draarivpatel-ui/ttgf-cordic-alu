@@ -29,7 +29,7 @@ jobs:
 
       - name: Install Python packages
         shell: bash
-        run: pip install -r test/requirements.txt
+        run: pip install --require-hashes -r test/requirements.txt
 
       - name: Run tests
         run: |
