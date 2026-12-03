@@ -55,12 +55,18 @@ jobs:
   viewer:
     name: viewer
     needs: gds
+    # The viewer publishes to the same GitHub Pages site that serves the
+    # project page from the main branch, so it deploys only on a manual run.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
       actions: read
       pages: write      # to deploy to Pages
       id-token: write   # to verify the deployment originates from an appropriate source
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Deploy viewer
         uses: TinyTapeout/tt-gds-action/viewer@df73a1e7b52e940423ff55f9354b2b8140d38cb7 # ttgf26c
