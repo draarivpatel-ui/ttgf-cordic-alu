@@ -2,6 +2,10 @@
 
 **Read this first.** This repository is an AI assisted reference design for the Tiny Tapeout GF180MCU flow, built to study CORDIC arithmetic. Hack Club ASIC does not allow AI written chip code, tests or write ups, so this is not an eligible Hack Club ASIC entry and nothing here has been submitted to that program. It has not been taped out and it has not been run on any hardware.
 
+**Live demo:** [https://aariv.xyz/ttgf-cordic-alu/](https://aariv.xyz/ttgf-cordic-alu/)
+
+**Devpost submission draft:** [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md)
+
 It is a multiplier-free CORDIC and fixed-point tile with four operations selected by `ui_in[7:6]`.
 
 | Opcode | Operation | What it gives |
@@ -39,10 +43,12 @@ Open `index.html` (or the project page) for an interactive workbench with the in
 * No FPGA or logic analyzer run.
 * No timing report has been read. `clock_hz` in `info.yaml` is a conservative choice (the template's own clock period is 20 ns), not a measured limit.
 
-## Run the checks
+## Quick start and verification
+
+Open `index.html` for the browser workbench, or use the live demo link above. The verification commands are:
 
 ```
-npm test                       # 600 node --test checks: unit, page smoke, lab and co-simulation (needs iverilog)
+npm test                       # node --test tests/*.test.js tests/*.test.mjs (needs iverilog for co-simulation)
 python3 tools/synth_stats.py   # re-run Yosys and rewrite docs/synth-stats.json
 cd test && make                # cocotb tests, from a path without spaces
 ```
