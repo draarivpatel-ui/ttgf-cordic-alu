@@ -9,16 +9,14 @@
 - Live Demo: https://aariv.xyz/ttgf-cordic-alu/
 - Repository: https://github.com/draarivpatel-ui/ttgf-cordic-alu
 
-## 60-second judge demo script
+## 30-second judge demo script
 
 | Time | Action | What judges should see |
 | --- | --- | --- |
-| 0:00-0:08 | Open the live demo. | The hero reads `Sine, cosine and angles from nothing but shifts and adds.` The visible stats are 838 generic gates after Yosys, 8 clocks per CORDIC result, 0 hardware multipliers, and 320,028 clock cycles checked against Verilog. |
-| 0:08-0:20 | In **Try one**, click **Rotate by about 31 degrees**. | The preset drives the input switches, pulses **START**, and steps the clock. The decode line reports `Angle 30.9 degrees. cos = ...`, the unit circle shows the target and earlier stages, and all eight micro-rotation stage chips complete. |
-| 0:20-0:31 | Click **Angle of (12, 9)**. | The workbench loads x and y through the same pin interface, runs vectoring, and puts the measured angle on `uo_out`; the helper text identifies the input as `(12, 9)`. |
-| 0:31-0:40 | Click **Accumulate with gain 3**. | The preset performs three gain-3 accumulates of 7. The decode line reports `Accumulator = 63`, with registers and status LEDs updating beside the waveform. |
-| 0:40-0:48 | Click **Random bit stream**. | The output view switches to the Galois LFSR and the decode line reports a live `LFSR state` byte. The comparator table documents period 255 plus the CRC-8 checks. |
-| 0:48-1:00 | Scroll to **Audited silicon verification brief**. Click **Verify digest**, then **1-LSB tamper demo**. | The status first says the SHA-256 digest `verifies clean`, then the mutated copy is reported as `TAMPER DETECTED (DIGEST_MISMATCH)`. Close by pointing to **Run self-tests**, which reports `26/26 passing` in the page. |
+| 0:00-0:04 | Open the live demo and click **Run 30s Judge Demo** above the fold. | The live proof card fills immediately with real engine output: rotation cosine and sine, vectoring length and angle, MAC accumulator 63, CRC-8 0x8E, and a PASS verdict. The button also queues exactly 240 pin-level clocks, a 30 second playback at the scripted 8 Hz rate. |
+| 0:04-0:06 | Watch the first playback phases in the workbench. | The input switches, logic analyzer, registers, unit circle and stage chips show the 30.9 degree rotation, then vectoring of `(12, 9)`, then three gain-3 MAC accumulates driven through the same START and MODE pins as the hardware. |
+| 0:06-0:20 | Let the CRC-8 phase stream. | Bytes 0 through 63 are fed one at a time through the pin interface. The waveform and register panel update on every clock; no canned bitmap or hardcoded result is substituted for the engine. |
+| 0:20-0:30 | Watch the final CRC bytes land, then close on the proof card. | The playback ends with CRC-8 0x8E, the published BIST signature, while the proof card retains the measured rotation and vectoring errors plus the 4/4 PASS verdict. Judges can then scroll to the verification lab for the digest, tamper demo and 26/26 self-tests. |
 
 ## Inspiration
 

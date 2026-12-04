@@ -45,7 +45,25 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-copy">
       <h1 id="hero-title">Sine, cosine and angles from nothing but shifts and adds.</h1>
+      <p class="problem-statement">Robotics and sensor teams cannot spare silicon for multiplier hardware; this tile computes trigonometry, vector angle and length, saturating sums, random bits and checksums using only shifts and adds.</p>
       <p class="lead"><code>tt_um_aariv_cordic_alu</code> is a small Tiny Tapeout design for the GF180MCU shuttle. One eight clock CORDIC engine rotates and measures vectors. Next to it sit a saturating accumulator and a pseudo random generator with a CRC. This page runs the same logic in your browser, one clock edge at a time.</p>
+      <div class="judge-demo">
+        <div class="judge-action-row">
+          <button type="button" class="btn btn-primary" id="btn-judge-demo" aria-describedby="judge-demo-note">Run 30s Judge Demo</button>
+          <p class="judge-note" id="judge-demo-note">One click computes four real engine proofs, then queues exactly 240 pin-level clocks in the workbench: a 30 second run at the scripted 8 Hz rate.</p>
+        </div>
+        <div class="proof-card" id="judge-proof" aria-live="polite">
+          <p class="proof-label">Live engine proof</p>
+          <p class="judge-status" id="judge-status">Not run yet. Press the button to drive the real cycle engine.</p>
+          <dl class="judge-metrics">
+            <div><dt>Rotation</dt><dd id="judge-rotation">waiting for engine output</dd></div>
+            <div><dt>Vectoring</dt><dd id="judge-vector">waiting for engine output</dd></div>
+            <div><dt>MAC</dt><dd id="judge-mac">waiting for engine output</dd></div>
+            <div><dt>CRC-8</dt><dd id="judge-crc">waiting for engine output</dd></div>
+          </dl>
+          <p class="judge-verdict" id="judge-verdict">Verdict: not run</p>
+        </div>
+      </div>
       <div class="notice" id="disclosure" role="note">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v6M12 16.5v.5" stroke="currentColor" stroke-width="2" fill="none"/></svg>
         <p><strong>Status.</strong> This is an AI assisted reference design. Hack Club ASIC does not accept AI written chip code or write ups, so it is not an eligible entry for that program. It has not been taped out and it has not been run on hardware.</p>

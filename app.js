@@ -47,6 +47,7 @@
       lastOp: null,
       selectedPin: null,
       cycles: 0,
+      judgeDemo: null,
     };
     E.resetSequence(S.chip, 2);
     S.chip.cycle = 0;
@@ -604,6 +605,125 @@
       fill("cosim", E.VERIFIED_COSIM_CYCLES.toLocaleString("en-US"));
     }
 
+    function judgePulseChip(chip, ui, uio) {
+      E.stepClock(chip, ui, uio & ~1, 1);
+      E.stepClock(chip, ui, uio | 1, 1);
+      E.stepClock(chip, ui, uio & ~1, 1);
+    }
+
+    function runJudgeEngineProof() {
+      const angle = 11;
+      const vectorX = 12;
+      const vectorY = 9;
+      const rotation = E.runCordicPipeline({ kind: "rotate", angle });
+      const rotRef = E.rotateReference(angle);
+      const cosQ = E.sat8(rotation.final.x >> 2);
+      const sinQ = E.sat8(rotation.final.y >> 2);
+      const rotCosErr = Math.abs(cosQ - Math.min(rotRef.cos * 128, 127));
+      const rotSinErr = Math.abs(sinQ - Math.min(rotRef.sin * 128, 127));
+      const rotBusy = rotation.trace.filter((r) => r.busy === 1).length;
+
+      const vector = E.runCordicPipeline({ kind: "vector", xin: vectorX, yin: vectorY });
+      const vecRef = E.vectorReference(vectorX, vectorY);
+      const mag = E.outputs(vector.chip, 0).uoOut;
+      const ang = (E.outputs(vector.chip, 4).uoOut << 24) >> 24;
+      const vecMagErr = Math.abs(mag - vecRef.mag);
+      let vecAngErr = Math.abs(ang - vecRef.angleBam);
+      vecAngErr = Math.min(vecAngErr, 256 - vecAngErr);
+      const vecBusy = vector.trace.filter((r) => r.busy === 1).length;
+
+      const macChip = E.createChip();
+      E.resetSequence(macChip, 2);
+      const MAC = E.OP.MAC << 6;
+      judgePulseChip(macChip, MAC, 2);
+      for (let i = 0; i < 3; i++) judgePulseChip(macChip, MAC | 7, 8);
+
+      const crcChip = E.createChip();
+      E.resetSequence(crcChip, 2);
+      const PRN = E.OP.PRNG << 6;
+      judgePulseChip(crcChip, PRN, 6);
+      for (let i = 0; i < 64; i++) judgePulseChip(crcChip, PRN | i, 2);
+
+      const checks = [
+        rotBusy === 8 && rotCosErr <= 1.8 && rotSinErr <= 1.5,
+        vecBusy === 8 && vecMagErr <= 1.1 && vecAngErr <= 1.2,
+        macChip.acc === 63 && macChip.macSat === 0,
+        crcChip.crc === 0x8e,
+      ];
+      const passed = checks.filter(Boolean).length;
+      return {
+        angle,
+        vectorX,
+        vectorY,
+        rotation: { cosQ, sinQ, rotCosErr, rotSinErr, busy: rotBusy },
+        vector: { mag, ang, vecMagErr, vecAngErr, busy: vecBusy, reference: vecRef },
+        mac: { acc: macChip.acc, saturated: macChip.macSat === 1 },
+        crc: { value: crcChip.crc },
+        passed,
+        total: checks.length,
+        pass: passed === checks.length,
+      };
+    }
+
+    function buildJudgePlaybackQueue() {
+      const q = [{ rst: 0, ui: 0, uio: 0 }, { rst: 0 }, { rst: 0 }, { rst: 1 }];
+      const pulse = (ui, uio) => {
+        q.push({ ui, uio: uio & ~1 }, { ui, uio: uio | 1 }, { ui, uio: uio & ~1 });
+      };
+      const hold = (n, ui, uio) => {
+        for (let i = 0; i < n; i++) q.push({ ui, uio });
+      };
+      const rotUi = (E.OP.ROTATE << 6) | 11;
+      const vecXUi = (E.OP.VECTOR << 6) | 12;
+      const vecYUi = (E.OP.VECTOR << 6) | 9;
+      const macUi = (E.OP.MAC << 6) | 7;
+      const prnUi = E.OP.PRNG << 6;
+      pulse(rotUi, 0);
+      hold(8, rotUi, 0);
+      hold(2, rotUi, 4);
+      pulse(vecXUi, 0);
+      pulse(vecYUi, 2);
+      hold(8, vecYUi, 2);
+      hold(2, vecYUi, 6);
+      pulse(E.OP.MAC << 6, 2);
+      for (let i = 0; i < 3; i++) pulse(macUi, 8);
+      pulse(prnUi, 6);
+      for (let i = 0; i < 64; i++) pulse(prnUi | i, 2);
+      return q;
+    }
+
+    function renderJudgeDemoProof(result, queuedClocks) {
+      const r = result.rotation;
+      const v = result.vector;
+      const rotErr = Math.max(r.rotCosErr, r.rotSinErr);
+      const crcHex = "0x" + result.crc.value.toString(16).toUpperCase().padStart(2, "0");
+      text("judge-status", `${result.pass ? "PASS" : "CHECK FAILED"}. engine.js computed ${result.passed}/${result.total} proofs; the workbench is replaying the same pin stimulus for ${queuedClocks} clocks.`);
+      text("judge-rotation", `+30.9 deg: cos ${r.cosQ}/128, sin ${r.sinQ}/128, ${r.busy} busy clk, max residual ${rotErr.toFixed(2)} LSB`);
+      text("judge-vector", `(12, 9): length x1.6467 = ${v.mag}, angle ${v.ang} counts (${(v.ang * 1.40625).toFixed(1)} deg), errors ${v.vecMagErr.toFixed(2)}/${v.vecAngErr.toFixed(2)} counts`);
+      text("judge-mac", `three gain-3 accumulates of operand 7 produce acc ${result.mac.acc}, saturation flag ${result.mac.saturated ? 1 : 0}`);
+      text("judge-crc", `bytes 0..63 through the pin path produce ${crcHex}`);
+      const verdict = $("judge-verdict");
+      if (verdict) {
+        verdict.textContent = `Verdict: ${result.pass ? "PASS" : "FAIL"}, ${result.passed}/${result.total} real engine checks meet the measured hardware bounds`;
+        verdict.setAttribute("class", `judge-verdict ${result.pass ? "pass" : "fail"}`);
+      }
+    }
+
+    function runJudgeDemo() {
+      text("judge-status", "Running the real cycle engine and queueing the pin-level playback.");
+      const result = runJudgeEngineProof();
+      S.judgeDemo = result;
+      S.running = false;
+      const speedControl = $("speed");
+      if (speedControl) {
+        speedControl.value = "8";
+        text("speed-out", "8 Hz");
+      }
+      S.queue = buildJudgePlaybackQueue();
+      renderJudgeDemoProof(result, S.queue.length);
+      scheduleTick();
+    }
+
     // ---------- render and wiring ----------
     function renderAll() {
       renderOutputs();
@@ -1048,6 +1168,7 @@
     if (rstDip) rstDip.addEventListener("click", () => { S.rstN ^= 1; syncSwitches(); renderOutputs(); });
     const on = (id, fn) => { const el = $(id); if (el) el.addEventListener("click", fn); };
     on("btn-step", () => { clockOnce(); });
+    on("btn-judge-demo", runJudgeDemo);
     on("btn-run", () => { S.running = !S.running; scheduleTick(); });
     on("btn-start", () => {
       const base = S.uio & ~1;
